@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ETI To-do — AMS &amp; WQS</title>
+<meta name="description" content="ETI To-do — งานผู้จัดการแผนก AMS &amp; WQS · ปฏิทินรวม · Note · KPI · IDP">
+<meta name="theme-color" content="#f7f0e5">
+
+<!-- iPhone / iPad : Add to Home Screen -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ETI To-do">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<!-- Android / Chrome : Install app -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+  /* Design System: Playful Pop · ฟอนต์ Mali */
+  :root{ --cream:#f7f0e5; --white:#fffdf9; --navy:#11133f; --pink:#f238a5; --yellow:#ffe52e; --coral:#ff716b; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; overflow:hidden; background:var(--cream); color:var(--navy);
+    font-family:'Mali',system-ui,sans-serif; }
+  #app{ position:fixed; top:env(safe-area-inset-top,0); left:0; right:0; bottom:0;
+    width:100%; height:calc(100% - env(safe-area-inset-top,0px)); border:0; background:var(--cream); }
+  #splash{ position:fixed; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+    background-color:var(--cream); background-image:radial-gradient(rgba(17,19,63,.14) 1.3px,transparent 1.4px); background-size:26px 26px;
+    text-align:center; padding:24px; transition:opacity .25s ease; }
+  #splash.hide{ opacity:0; pointer-events:none; }
+  #splash img{ width:120px; height:120px; border-radius:28px; border:3px solid var(--navy); box-shadow:6px 6px 0 var(--pink); animation:bob 1.2s ease-in-out infinite; }
+  #splash h1{ margin:0; font-size:28px; }
+  #splash p{ margin:0; font-weight:500; }
+  .pill{ display:inline-block; background:var(--coral); border:2px solid var(--navy); border-radius:999px; padding:2px 12px; font-size:14px; font-weight:700; }
+  .btn{ display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 20px; border:2px solid var(--navy); border-radius:999px;
+    background:var(--pink); color:var(--navy); font:700 15px 'Mali',sans-serif; text-decoration:none; box-shadow:3px 3px 0 var(--navy); cursor:pointer; }
+  .btn.soft{ background:var(--white); box-shadow:none; }
+  .btn:focus-visible{ outline:3px solid var(--navy); outline-offset:3px; }
+  #help{ display:none; flex-direction:column; gap:10px; align-items:center; max-width:420px; }
+  #help.show{ display:flex; }
+  .note{ background:var(--white); border:2px solid var(--navy); border-radius:20px; padding:14px 16px; font-size:14px; box-shadow:5px 5px 0 var(--yellow); }
+  @keyframes bob{ 0%,100%{ transform:translateY(0) rotate(-3deg); } 50%{ transform:translateY(-10px) rotate(3deg); } }
+  @media (prefers-reduced-motion:reduce){ #splash img{ animation:none; } }
+</style>
+</head>
+<body>
+
+<div id="splash" role="status" aria-live="polite">
+  <img src="icon-512.png" alt="">
+  <h1>ETI To-do</h1>
+  <p><span class="pill">AMS &amp; WQS</span></p>
+  <p id="msg">กำลังเปิดแอป…</p>
+  <div id="help">
+    <div class="note" id="helpText">ถ้าหน้าแอปไม่ขึ้น ลองเปิดในหน้าต่างใหม่ (บางครั้ง Google ต้องให้ล็อกอินก่อน)</div>
+    <a class="btn" id="openNew" href="#" target="_blank" rel="noopener">เปิดแอปในหน้าต่างใหม่ ↗</a>
+    <button class="btn soft" onclick="location.reload()">ลองใหม่อีกครั้ง</button>
+  </div>
+</div>
+
+<iframe id="app" title="ETI To-do" allow="clipboard-write"></iframe>
+
+<script>
+  /* =========================================================
+   *  ใส่ลิงก์ Web App (/exec) ของ ETI To-do ตรงนี้ที่เดียว
+   *  Apps Script → Deploy → Manage deployments → คัดลอก Web app URL
+   * ========================================================= */
+  const APP_URL = 'PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE';
+
+  const frame = document.getElementById('app');
+  const splash = document.getElementById('splash');
+  const help = document.getElementById('help');
+  const openNew = document.getElementById('openNew');
+  const ready = /^https:\/\/script\.google\.com\/.+\/exec/.test(APP_URL);
+
+  if (!ready) {
+    document.getElementById('msg').textContent = 'ยังไม่ได้ใส่ลิงก์ Web App';
+    document.getElementById('helpText').innerHTML = 'แก้ไฟล์ <b>index.html</b> บรรทัด <b>APP_URL</b> ให้เป็นลิงก์ /exec ของ ETI To-do แล้ว Commit อีกครั้ง';
+    openNew.style.display = 'none';
+    help.classList.add('show');
+  } else {
+    openNew.href = APP_URL;
+    frame.src = APP_URL;
+    frame.addEventListener('load', () => setTimeout(() => splash.classList.add('hide'), 300));
+    // โหลดช้าเกิน 15 วินาที → แสดงปุ่มเปิดในหน้าต่างใหม่
+    setTimeout(() => { if (!splash.classList.contains('hide')) help.classList.add('show'); }, 15000);
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>
